@@ -6,6 +6,7 @@ import MicButton from '@/components/mic-button';
 import { appendSpoken } from '@/lib/speech/use-dictation';
 import { editorHtmlToMarkdown, markdownToEditorHtml } from '@/lib/folder-mapping/note-format';
 import { isServiceRequest } from '@/lib/sr-template';
+import { SEVERITIES, SR_STATUSES, normalizeStatus } from '@/lib/sr';
 import type { CaseFields, Note } from '@/lib/notes';
 
 export type NoteDraft = Omit<Note, 'slug'> & { slug?: string };
@@ -38,13 +39,9 @@ const CASE_INPUTS: { key: keyof CaseFields; label: string; placeholder: string }
   { key: 'version', label: 'Version', placeholder: 'e.g. 8.0 U3c' },
 ];
 
-const STATUSES = [
-  { value: '', label: '—' },
-  { value: 'open', label: 'Open' },
-  { value: 'waiting', label: 'Waiting on customer' },
-  { value: 'resolved', label: 'Resolved' },
-  { value: 'closed', label: 'Closed' },
-];
+const STATUSES = [{ value: '', label: '—' }, ...SR_STATUSES.map(({ value, label }) => ({ value, label }))];
+const smallInput = 'w-full border dark:border-gray-700 bg-white dark:bg-gray-900 rounded-md px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
+const smallLabel = 'block text-xs font-medium mb-1 text-gray-600 dark:text-gray-300';
 
 // Runs again in the browser on hydration; the server render has no DOM to convert with
 const toHtml = (note?: { content?: string; contentType?: string }) =>
@@ -65,8 +62,12 @@ export default function NoteEditor({ note, prefill, onSave, onCancel, isSubmitti
     customer: start?.customer ?? '',
     product: start?.product ?? '',
     version: start?.version ?? '',
-    status: start?.status ?? '',
+    // New SR notes start as New
+    status: normalizeStatus(start?.status) ?? (!note && isServiceRequest(start?.category ?? '') ? 'new' : ''),
     resolution: start?.resolution ?? '',
+    severity: start?.severity ?? '',
+    followUp: start?.followUp ?? '',
+    escalation: start?.escalation ?? '',
   }));
   const [showCase, setShowCase] = useState(() => Object.values(caseFields).some(Boolean));
   // Converted once; the editor owns the content after that
@@ -243,6 +244,40 @@ export default function NoteEditor({ note, prefill, onSave, onCancel, isSubmitti
                   <option key={s.value} value={s.value}>{s.label}</option>
                 ))}
               </select>
+            </div>
+          </div>
+          <div className="mt-3 grid gap-3 md:grid-cols-3">
+            <div>
+              <label htmlFor="case-severity" className={smallLabel}>Severity</label>
+              <select
+                id="case-severity"
+                value={caseFields.severity ?? ''}
+                onChange={(e) => setCaseFields({ ...caseFields, severity: e.target.value })}
+                className={smallInput}
+              >
+                <option value="">—</option>
+                {SEVERITIES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="case-followup" className={smallLabel}>Next follow-up</label>
+              <input
+                id="case-followup"
+                type="date"
+                value={caseFields.followUp ?? ''}
+                onChange={(e) => setCaseFields({ ...caseFields, followUp: e.target.value })}
+                className={smallInput}
+              />
+            </div>
+            <div>
+              <label htmlFor="case-escalation" className={smallLabel}>Escalation / bug ref</label>
+              <input
+                id="case-escalation"
+                value={caseFields.escalation ?? ''}
+                onChange={(e) => setCaseFields({ ...caseFields, escalation: e.target.value })}
+                placeholder="Engineering ticket, JIRA or vendor case (or a link)"
+                className={smallInput}
+              />
             </div>
           </div>
           <div className="mt-3">

@@ -203,7 +203,7 @@ export default function CommandPalette() {
       { id: 'similar', label: 'Seen this before? (paste an error)', keys: 'Alt+S', run: () => go('/similar') },
       { id: 'meeting', label: 'Record a meeting (transcript, summary, action items)', run: () => go('/meetings/new') },
       { id: 'views', label: 'Views: filter notes and cases', run: () => go('/views') },
-      { id: 'open-cases', label: 'Open cases', run: () => go('/views?status=open%2Cwaiting&sort=updated&view=open-cases') },
+      { id: 'srs', label: 'SR tracker: open SRs and follow-ups due', run: () => go('/srs') },
       { id: 'tags', label: 'Browse tags', run: () => go('/tags') },
       { id: 'graph', label: 'Graph of linked notes', run: () => go('/graph') },
       { id: 'folders', label: 'Local folders workspace', run: () => go('/folders') },

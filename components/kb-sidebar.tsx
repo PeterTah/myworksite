@@ -12,6 +12,8 @@ import AddIdeaButton, { PlusIcon } from '@/components/add-idea-button';
 import QuickLinks from '@/components/quick-links';
 import MeetingsMenu from '@/components/meetings-menu';
 import type { MeetingsMenu as MeetingsMenuData } from '@/lib/meetings';
+import SrsMenu from '@/components/srs-menu';
+import type { SrMenu as SrMenuData } from '@/lib/srs';
 
 // Second sidebar section. It reads persisted browser state, so it renders on the client only.
 const LocalFoldersSection = dynamic(() => import('@/components/folder-mapping/LocalFoldersSection'), { ssr: false });
@@ -24,6 +26,8 @@ interface KBSidebarProps {
   activeNote?: string;
   /** Latest meetings for the Meetings menu */
   meetings?: MeetingsMenuData;
+  /** Due follow-ups for the Service Requests menu */
+  srs?: SrMenuData;
 }
 
 /** Holds a SECTION_KEY entry for each folded sidebar section */
@@ -35,6 +39,8 @@ const SHOW_EMPTY_KEY = 'kb-sidebar-show-empty';
 /** The Meetings menu folds like a section, under its own key */
 const MEETINGS_SECTION = '__meetings_menu__';
 const MEETINGS_KEY = 'meetings-menu';
+const SRS_SECTION = '__srs_menu__';
+const SRS_KEY = 'srs-menu';
 const CHANGE_EVENT = 'kb-sidebar-change';
 const SECTION_KEY = '__kb_section__';
 const NEW_CATEGORY = '\u0000new:';
@@ -87,7 +93,9 @@ function parseSet(raw: string): Set<string> {
   return set;
 }
 
-export default function KBSidebar({ tree, sections = ['Work'], activeNote, meetings = { recent: [], total: 0 } }: KBSidebarProps) {
+const NO_SRS: SrMenuData = { due: [], dueCount: 0, active: 0, total: 0, today: '' };
+
+export default function KBSidebar({ tree, sections = ['Work'], activeNote, meetings = { recent: [], total: 0 }, srs = NO_SRS }: KBSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const decodedPath = decodeURIComponent(pathname);
@@ -145,7 +153,7 @@ export default function KBSidebar({ tree, sections = ['Work'], activeNote, meeti
   };
   // The first section keeps the original storage key, so its folded state carries over
   const sectionKey = (name: string) =>
-    name === MEETINGS_SECTION ? MEETINGS_KEY : name === sections[0] ? SECTION_KEY : `${SECTION_KEY}:${name}`;
+    name === MEETINGS_SECTION ? MEETINGS_KEY : name === SRS_SECTION ? SRS_KEY : name === sections[0] ? SECTION_KEY : `${SECTION_KEY}:${name}`;
   const toggleSection = (name: string) => {
     const next = new Set(collapsed);
     const key = sectionKey(name);
@@ -376,6 +384,7 @@ export default function KBSidebar({ tree, sections = ['Work'], activeNote, meeti
   return (
     <div>
       <QuickLinks />
+      <SrsMenu data={srs} open={!collapsed.has(SRS_KEY)} onToggle={() => toggleSection(SRS_SECTION)} />
       <MeetingsMenu data={meetings} open={!collapsed.has(MEETINGS_KEY)} onToggle={() => toggleSection(MEETINGS_SECTION)} />
       {sections.map(renderSection)}
       {emptyCount > 0 && !dragging && (

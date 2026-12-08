@@ -6,6 +6,7 @@ import { kbKey, snapshot } from './history';
 import { moveToTrash } from './trash';
 import { publish } from './live';
 import { renameWikiLinks } from './wikilinks';
+import { normalizeStatus } from './sr';
 
 // Resolve a slug to its file, rejecting anything that could escape NOTES_DIR (e.g. "../")
 function notePath(slug: string): string {
@@ -16,10 +17,14 @@ function notePath(slug: string): string {
 }
 
 /** Structured fields for Service Request (case) notes, stored in the front matter */
-export const CASE_FIELDS = ['sr', 'customer', 'product', 'version', 'status', 'resolution'] as const;
+export const CASE_FIELDS = ['sr', 'customer', 'product', 'version', 'status', 'resolution', 'severity', 'followUp', 'escalation'] as const;
 export type CaseField = (typeof CASE_FIELDS)[number];
 export type CaseFields = Partial<Record<CaseField, string>>;
-export const CASE_STATUSES = ['open', 'waiting', 'resolved', 'closed'] as const;
+
+/** A front-matter value as text; YAML turns an unquoted 2026-12-08 into a Date */
+function fieldText(v: unknown): string {
+  return v instanceof Date ? v.toISOString().slice(0, 10) : String(v);
+}
 
 export interface NoteMetadata extends CaseFields {
   slug: string;
@@ -71,7 +76,9 @@ function parseNote(slug: string, raw: string): Note {
     createdAt: data.createdAt,
     updatedAt: data.updatedAt,
   };
-  for (const f of CASE_FIELDS) if (data[f] !== undefined && data[f] !== null && String(data[f]).trim()) note[f] = String(data[f]);
+  for (const f of CASE_FIELDS) if (data[f] !== undefined && data[f] !== null && fieldText(data[f]).trim()) note[f] = fieldText(data[f]).trim();
+  // Older notes use open / waiting; read them as the support-workflow statuses
+  if (note.status) note.status = normalizeStatus(note.status);
   return note;
 }
 
@@ -183,6 +190,27 @@ export async function saveNoteContent(slug: string, content: string, opts: { con
   if (opts.contentType) data.contentType = opts.contentType;
   if (opts.touch) data.updatedAt = new Date().toISOString();
   writeNoteFile(slug, content, data);
+  publish({ type: 'note', slug, action: 'saved', at: Date.now() });
+  return true;
+}
+
+/**
+ * Changes case fields (status, follow-up, ...) without touching the body. An empty value removes the field.
+ * With `prepend`, that Markdown is also put at the top of the body (an SR case update).
+ */
+export async function updateCaseFields(slug: string, patch: CaseFields, opts: { prepend?: string } = {}): Promise<boolean> {
+  const file = notePath(slug);
+  if (!fs.existsSync(file)) return false;
+  const { data, content } = matter(fs.readFileSync(file, 'utf-8'), {});
+  keepVersion(slug, String(data.title ?? slug));
+  for (const [k, v] of Object.entries(patch) as [CaseField, string | undefined][]) {
+    if (!CASE_FIELDS.includes(k)) continue;
+    if (v?.trim()) data[k] = v.trim();
+    else delete data[k];
+  }
+  data.updatedAt = new Date().toISOString();
+  const body = opts.prepend ? `${opts.prepend.trim()}\n\n${content.replace(/^\s+/, '')}` : content;
+  writeNoteFile(slug, body, data);
   publish({ type: 'note', slug, action: 'saved', at: Date.now() });
   return true;
 }

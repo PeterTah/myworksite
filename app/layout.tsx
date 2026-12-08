@@ -13,6 +13,7 @@ import TopBanner from "@/components/top-banner";
 import { readBanner } from "@/lib/banner";
 import { getCategoryTree, getSections } from "@/lib/categories";
 import { getMeetingsMenu } from "@/lib/meetings";
+import { getSrMenu } from "@/lib/srs";
 import { APP_NAME, APP_SHORT_NAME } from "@/lib/app-name";
 
 // Every page shows live data from the notes folder (sidebar, tags, counts), so nothing is prerendered at build time
@@ -39,7 +40,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [tree, meetings] = await Promise.all([getCategoryTree(), getMeetingsMenu()]);
+  const [tree, meetings, srs] = await Promise.all([getCategoryTree(), getMeetingsMenu(), getSrMenu()]);
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -56,7 +57,7 @@ export default async function RootLayout({
         <header className="border-b border-gray-200 dark:border-gray-800">
           <div className="w-full mx-auto px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-3 md:gap-x-6">
             <div className="flex items-center gap-1 shrink-0">
-              <MobileNav tree={tree} sections={getSections()} meetings={meetings} />
+              <MobileNav tree={tree} sections={getSections()} meetings={meetings} srs={srs} />
               <h1 className="text-lg md:text-xl font-bold">
                 <Link href="/" className="hover:text-blue-600">{APP_NAME}</Link>
               </h1>

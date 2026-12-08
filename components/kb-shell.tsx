@@ -3,6 +3,7 @@ import KBSidebar from "@/components/kb-sidebar";
 import SidebarFrame from "@/components/sidebar-frame";
 import { getCategoryTree, getSections } from "@/lib/categories";
 import { getMeetingsMenu } from "@/lib/meetings";
+import { getSrMenu } from "@/lib/srs";
 
 // Sidebar + content layout shared by every page
 export default async function KBShell({
@@ -18,14 +19,14 @@ export default async function KBShell({
   /** Full-width tools (Local Folders, Graph): tighter padding, sidebar starts as a slim rail */
   workspace?: boolean;
 }) {
-  const [tree, meetings] = await Promise.all([getCategoryTree(), getMeetingsMenu()]);
+  const [tree, meetings, srs] = await Promise.all([getCategoryTree(), getMeetingsMenu(), getSrMenu()]);
 
   return (
     <div className="flex min-h-screen bg-gray-50 dark:bg-gray-950">
 
       {/* LEFT SIDEBAR (collapsible to a rail) */}
       <SidebarFrame workspace={workspace}>
-        <KBSidebar tree={tree} sections={getSections()} activeNote={activeNote} meetings={meetings} />
+        <KBSidebar tree={tree} sections={getSections()} activeNote={activeNote} meetings={meetings} srs={srs} />
       </SidebarFrame>
 
       {/* MAIN CONTENT + RIGHT TOC */}

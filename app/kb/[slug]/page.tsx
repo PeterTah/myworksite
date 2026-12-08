@@ -16,9 +16,13 @@ import {
   LinkMentionButton,
   LiveNoteBar,
   RecentTracker,
+  FollowUpBadge,
+  SeverityBadge,
   StatusBadge,
   TagLink,
 } from "@/components/note-extras";
+import SrLogUpdate from "@/components/sr-log-update";
+import { effectiveStatus, localDate, srNumber } from "@/lib/sr";
 
 const btn =
   "inline-flex items-center gap-1.5 rounded-md border border-gray-300 dark:border-gray-600 px-3 py-1.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800";
@@ -51,15 +55,23 @@ export default async function ArticlePage({
   const mentions = unlinkedMentions(docId, false);
   const doc = getDoc(docId);
   const isCase = isServiceRequest(article.category) || !!(article.sr || article.status);
+  const today = localDate();
+  const srStatus = isCase ? effectiveStatus(article) : article.status;
   const similar = doc && (doc.sig.errors.length || doc.sig.kbs.length)
     ? similarCases(doc.text, { excludeId: docId, includeFs: false, limit: 6, requireEvidence: true })
     : [];
 
-  const caseRows: [string, string | undefined][] = [
-    ["SR", article.sr],
+  const escalation = article.escalation;
+  const caseRows: [string, React.ReactNode][] = [
+    ["SR", isCase ? srNumber(article) : article.sr],
+    ["Severity", article.severity && <SeverityBadge severity={article.severity} />],
+    ["Next follow-up", article.followUp && <FollowUpBadge followUp={article.followUp} today={today} />],
     ["Customer", article.customer],
     ["Product", article.product],
     ["Version", article.version],
+    ["Escalation", escalation && (/^https?:\/\//i.test(escalation)
+      ? <a href={escalation} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline dark:text-blue-400 break-all">{escalation}</a>
+      : escalation)],
     ["Resolution", article.resolution],
   ];
 
@@ -72,6 +84,7 @@ export default async function ArticlePage({
       <div className="flex justify-between items-center gap-4 flex-wrap">
         <Breadcrumb category={article.category} subcategory={article.subcategory} current={article.title} />
         <div className="flex items-center gap-2 flex-wrap justify-end">
+          {isCase && <SrLogUpdate slug={article.slug} status={srStatus ?? 'new'} severity={article.severity} followUp={article.followUp} />}
           {isCase && <CopyCaseUpdate targetId="article-content" />}
           {isCase && (
             <Link href={`/notes/new?promote=${article.slug}`} className={btn} title="Draft a reusable runbook from this case">
@@ -91,7 +104,7 @@ export default async function ArticlePage({
         <h1 className="text-4xl md:text-5xl font-bold">{article.title}</h1>
         {article.description && <p className="text-gray-500 dark:text-gray-400 mt-3 text-lg">{article.description}</p>}
         <div className="flex items-center gap-3 mt-4 flex-wrap">
-          <StatusBadge status={article.status} />
+          <StatusBadge status={srStatus} />
           <span className="text-xs text-gray-400">
             {readingTime} min read
           </span>

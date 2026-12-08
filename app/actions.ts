@@ -11,9 +11,12 @@ import {
   getAllNotes,
   saveNoteContent,
   NoteConflictError,
+  updateCaseFields,
+  type CaseFields,
   type Note,
   type NoteInput,
 } from '@/lib/notes';
+import { SR_STATUS_VALUES, isDate, normalizeSeverity, normalizeStatus } from '@/lib/sr';
 import { addCategory, addSubcategory, removeCategory, setCategorySection, validateName } from '@/lib/categories';
 import { fillFor, getTemplate } from '@/lib/templates';
 import { templateValues } from '@/lib/template-vars';
@@ -59,6 +62,62 @@ export async function updateNoteAction(slug: string, note: Omit<Note, 'slug'>, e
     if (error instanceof NoteConflictError) return { success: false, conflict: true, error: error.message };
     console.error('Error updating note:', error);
     return { success: false, error: 'Failed to update note' };
+  }
+}
+
+/** The SR fields the tracker can change; anything else is dropped, bad values are refused */
+function cleanSrPatch(patch: SrPatch): { ok: true; fields: CaseFields } | { ok: false; error: string } {
+  const fields: CaseFields = {};
+  if (patch.status !== undefined) {
+    const s = normalizeStatus(patch.status);
+    if (s && !SR_STATUS_VALUES.includes(s)) return { ok: false, error: 'Unknown status' };
+    fields.status = s ?? '';
+  }
+  if (patch.severity !== undefined) {
+    if (patch.severity && !normalizeSeverity(patch.severity)) return { ok: false, error: 'Severity must be S1 to S4' };
+    fields.severity = normalizeSeverity(patch.severity) ?? '';
+  }
+  if (patch.followUp !== undefined) {
+    if (patch.followUp && !isDate(patch.followUp)) return { ok: false, error: 'Follow-up must be a date' };
+    fields.followUp = patch.followUp;
+  }
+  if (patch.escalation !== undefined) fields.escalation = patch.escalation.slice(0, 300);
+  return { ok: true, fields };
+}
+
+export interface SrPatch {
+  status?: string;
+  severity?: string;
+  followUp?: string;
+  escalation?: string;
+}
+
+/** Changes an SR's status, severity, follow-up or escalation from the tracker */
+export async function updateSrAction(slug: string, patch: SrPatch) {
+  const clean = cleanSrPatch(patch);
+  if (!clean.ok) return { success: false, error: clean.error };
+  try {
+    if (!(await updateCaseFields(slug, clean.fields))) return { success: false, error: 'Note not found' };
+    revalidatePath('/', 'layout');
+    return { success: true };
+  } catch (error) {
+    console.error('Error updating SR:', error);
+    return { success: false, error: 'Failed to update the SR' };
+  }
+}
+
+/** Adds a dated case update at the top of the SR note and saves its new status / follow-up in one go */
+export async function logSrUpdateAction(slug: string, entryMarkdown: string, patch: SrPatch) {
+  if (!entryMarkdown.trim()) return { success: false, error: 'The update is empty' };
+  const clean = cleanSrPatch(patch);
+  if (!clean.ok) return { success: false, error: clean.error };
+  try {
+    if (!(await updateCaseFields(slug, clean.fields, { prepend: entryMarkdown }))) return { success: false, error: 'Note not found' };
+    revalidatePath('/', 'layout');
+    return { success: true };
+  } catch (error) {
+    console.error('Error logging SR update:', error);
+    return { success: false, error: 'Failed to save the update' };
   }
 }
 

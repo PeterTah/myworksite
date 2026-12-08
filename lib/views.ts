@@ -4,6 +4,7 @@ import { APP_DATA_DIR, readJson, writeJson } from './app-data';
 import { getAllNotes, type NoteMetadata } from './notes';
 import { ensureIndex, searchIndex, type Snippet } from './search/engine';
 import { BUILTIN_VIEWS, type SavedView, type ViewQuery } from './view-query';
+import { effectiveStatus, isSR, normalizeStatus } from './sr';
 
 const VIEWS_FILE = path.join(APP_DATA_DIR, 'views.json');
 
@@ -37,7 +38,11 @@ function matches(n: NoteMetadata, q: ViewQuery, now: number): boolean {
   if (q.subcategory && (n.subcategory ?? '').toLowerCase() !== q.subcategory.toLowerCase()) return false;
   if (q.tags?.length && !q.tags.every((t) => n.tags.some((x) => x.toLowerCase() === t.toLowerCase()))) return false;
   if (q.untagged && n.tags.length) return false;
-  if (q.status?.length && !q.status.includes((n.status ?? '').toLowerCase())) return false;
+  if (q.status?.length) {
+    // SR notes without a status count as New; saved views may still use the old open / waiting
+    const status = isSR(n) ? effectiveStatus(n) : normalizeStatus(n.status) ?? '';
+    if (!q.status.some((s) => normalizeStatus(s) === status)) return false;
+  }
   if (!has(n.product, q.product) || !has(n.customer, q.customer) || !has(n.version, q.version)) return false;
   if (q.updatedWithinDays) {
     const t = Date.parse(n.updatedAt ?? n.createdAt ?? '');

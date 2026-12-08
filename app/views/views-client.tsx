@@ -6,13 +6,9 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { paramsToQuery, queryToParams, type SavedView, type ViewQuery } from '@/lib/view-query';
 import type { ViewRow } from '@/lib/views';
 import { Highlighted, StatusBadge } from '@/components/note-extras';
+import { SR_STATUSES } from '@/lib/sr';
 
-const STATUS = [
-  { value: 'open', label: 'Open' },
-  { value: 'waiting', label: 'Waiting' },
-  { value: 'resolved', label: 'Resolved' },
-  { value: 'closed', label: 'Closed' },
-];
+const STATUS = SR_STATUSES.map(({ value, label }) => ({ value, label }));
 
 const input = 'w-full rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm dark:border-gray-700 dark:bg-gray-900';
 

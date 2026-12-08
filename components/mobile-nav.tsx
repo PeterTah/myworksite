@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import KBSidebar from '@/components/kb-sidebar';
 import type { MeetingsMenu as MeetingsMenuData } from '@/lib/meetings';
+import type { SrMenu as SrMenuData } from '@/lib/srs';
 import type { CategoryNode } from '@/lib/categories';
 
 /** On phones the sidebar is hidden; this button slides it in as a drawer */
-export default function MobileNav({ tree, sections, meetings }: { tree: CategoryNode[]; sections: string[]; meetings?: MeetingsMenuData }) {
+export default function MobileNav({ tree, sections, meetings, srs }: { tree: CategoryNode[]; sections: string[]; meetings?: MeetingsMenuData; srs?: SrMenuData }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -50,7 +51,7 @@ export default function MobileNav({ tree, sections, meetings }: { tree: Category
               </svg>
             </button>
             <div className="pt-6">
-              <KBSidebar tree={tree} sections={sections} meetings={meetings} />
+              <KBSidebar tree={tree} sections={sections} meetings={meetings} srs={srs} />
             </div>
           </aside>
         </div>

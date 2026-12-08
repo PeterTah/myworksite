@@ -29,8 +29,8 @@ export interface SavedView {
 }
 
 export const BUILTIN_VIEWS: SavedView[] = [
-  { id: 'open-cases', name: 'Open cases', builtin: true, query: { status: ['open', 'waiting'], sort: 'updated' } },
-  { id: 'waiting', name: 'Waiting on customer', builtin: true, query: { status: ['waiting'], sort: 'updated' } },
+  { id: 'open-cases', name: 'Open cases', builtin: true, query: { status: ['new', 'investigating', 'waiting-customer', 'waiting-engineering', 'monitoring'], sort: 'updated' } },
+  { id: 'waiting', name: 'Waiting on customer', builtin: true, query: { status: ['waiting-customer'], sort: 'updated' } },
   { id: 'resolved-30', name: 'Resolved in the last 30 days', builtin: true, query: { status: ['resolved', 'closed'], updatedWithinDays: 30, sort: 'updated' } },
   { id: 'recent', name: 'Edited this week', builtin: true, query: { updatedWithinDays: 7, sort: 'updated' } },
   { id: 'untagged', name: 'Untagged notes', builtin: true, query: { untagged: true, sort: 'title' } },

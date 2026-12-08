@@ -4,7 +4,8 @@ import { getAllNotesFull } from "@/lib/notes";
 import { getCategoryTree } from "@/lib/categories";
 import { categoryHref } from "@/lib/category-url";
 import { contentToText, excerpt } from "@/lib/plain-text";
-import { StatusBadge } from "@/components/note-extras";
+import { FollowUpBadge, SeverityBadge, StatusBadge } from "@/components/note-extras";
+import { compareSrRows, followUpState, isActiveStatus, isSR, localDate, toSrRow } from "@/lib/sr";
 import { QuickActions, RecentlyOpened } from "@/components/home-widgets";
 
 function when(iso?: string) {
@@ -34,7 +35,10 @@ export default async function Home() {
   const notes = getAllNotesFull();
   const tree = await getCategoryTree();
   const byUpdated = [...notes].sort((a, b) => (b.updatedAt ?? b.createdAt ?? "").localeCompare(a.updatedAt ?? a.createdAt ?? ""));
-  const openCases = byUpdated.filter((n) => n.status === "open" || n.status === "waiting");
+  // Active SRs, most urgent first: overdue and today's follow-ups lead
+  const today = localDate();
+  const openCases = notes.filter(isSR).map(toSrRow).filter((r) => isActiveStatus(r.status)).sort((a, b) => compareSrRows(a, b, today));
+  const dueCount = openCases.filter((r) => ["overdue", "today"].includes(followUpState(r.followUp, today))).length;
   const recent = byUpdated.slice(0, 8);
   const categories = [...tree].filter((c) => c.count > 0).sort((a, b) => a.name.localeCompare(b.name));
   const linkCls = "text-sm text-blue-600 hover:underline dark:text-blue-400";
@@ -48,25 +52,31 @@ export default async function Home() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <Section title={`Open cases${openCases.length ? ` (${openCases.length})` : ""}`} action={<Link href="/views?view=open-cases" className={linkCls}>All cases</Link>}>
+          <Section
+            title={dueCount ? `Follow-ups due (${dueCount})` : `Open SRs${openCases.length ? ` (${openCases.length})` : ""}`}
+            action={<Link href="/srs" className={linkCls}>SR tracker</Link>}
+          >
             {openCases.length ? (
               <ul className="divide-y divide-gray-100 dark:divide-gray-800">
                 {openCases.slice(0, 8).map((n) => (
                   <li key={n.slug} className="flex items-center gap-3 py-2">
+                    <SeverityBadge severity={n.severity} short />
                     <div className="min-w-0 flex-1">
-                      <Link href={`/kb/${n.slug}`} className="block truncate font-medium hover:text-blue-600">{n.title}</Link>
+                      <Link href={`/kb/${n.slug}`} className="block truncate font-medium hover:text-blue-600">
+                        {n.sr && !n.title.includes(n.sr) ? `${n.sr} · ${n.title}` : n.title}
+                      </Link>
                       <p className="truncate text-xs text-gray-500 dark:text-gray-400">
-                        {[n.sr && `SR ${n.sr}`, n.customer, n.product].filter(Boolean).join(" · ") || [n.category, n.subcategory].filter(Boolean).join(" / ")}
+                        {[n.customer, n.product].filter(Boolean).join(" · ") || `Updated ${when(n.updatedAt)}`}
                       </p>
                     </div>
                     <StatusBadge status={n.status} />
-                    <span className="hidden shrink-0 text-xs text-gray-400 sm:inline">{when(n.updatedAt)}</span>
+                    <FollowUpBadge followUp={n.followUp} today={today} quiet />
                   </li>
                 ))}
               </ul>
             ) : (
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                No open cases. New SR notes start as Open; set the status under <em>Case details</em> when editing a note.
+                No open SRs. Notes in the <em>Service Request</em> category show up here, with the next follow-up first.
               </p>
             )}
           </Section>

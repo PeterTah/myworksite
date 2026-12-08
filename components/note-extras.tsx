@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { linkMentionAction } from '@/app/actions';
 import { useLive } from '@/lib/use-live';
+import { SEVERITIES, daysBetween, followUpState, statusInfo } from '@/lib/sr';
 
 /** Remembers recently opened notes for the quick switcher (Ctrl+P) */
 export function RecentTracker({ slug, title }: { slug: string; title: string }) {
@@ -21,11 +22,19 @@ export function RecentTracker({ slug, title }: { slug: string; title: string }) 
 }
 
 /** Who else has this note open, and a reload prompt when it's saved elsewhere */
+/** Saves made from this page (e.g. Log update); their live "saved" event is not news to this window */
+const ownSaves = new Map<string, number>();
+export function markOwnSave(slug: string) {
+  ownSaves.set(slug, Date.now());
+}
+
 export function LiveNoteBar({ slug }: { slug: string }) {
   const router = useRouter();
   const [changed, setChanged] = useState<'saved' | 'deleted' | null>(null);
   const others = useLive(`kb:${slug}`, 'view', (e) => {
-    if (e.slug === slug && (e.action === 'saved' || e.action === 'deleted')) setChanged(e.action);
+    if (e.slug !== slug || (e.action !== 'saved' && e.action !== 'deleted')) return;
+    if (e.action === 'saved' && Date.now() - (ownSaves.get(slug) ?? 0) < 10_000) return;
+    setChanged(e.action);
   });
 
   if (!changed && !others.viewers) return null;
@@ -116,16 +125,42 @@ export function Highlighted({ text, ranges }: { text: string; ranges: [number, n
 
 export function StatusBadge({ status }: { status?: string }) {
   if (!status) return null;
-  const color =
-    status === 'open'
-      ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200'
-      : status === 'waiting'
-        ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200'
-        : status === 'resolved'
-          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200'
-          : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200';
-  const label = { open: 'Open', waiting: 'Waiting on customer', resolved: 'Resolved', closed: 'Closed' }[status] ?? status;
-  return <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${color}`}>{label}</span>;
+  const info = statusInfo(status);
+  const color = info?.className ?? 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200';
+  return <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs font-medium ${color}`}>{info?.label ?? status}</span>;
+}
+
+export function SeverityBadge({ severity, short = false }: { severity?: string; short?: boolean }) {
+  const sev = SEVERITIES.find((s) => s.value === severity);
+  if (!sev) return null;
+  return (
+    <span title={sev.label} className={`inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-semibold ${sev.className}`}>
+      {short ? sev.value : sev.label}
+    </span>
+  );
+}
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "Fri 12 Dec" from YYYY-MM-DD (fixed format, so server and browser render the same text) */
+export function shortDay(date: string): string {
+  const [y, m, d] = date.split('-').map(Number);
+  return `${WEEKDAYS[new Date(y, m - 1, d).getDay()]} ${d} ${MONTHS[m - 1]}`;
+}
+
+/** Next follow-up: overdue (red), due today (amber) or the date. `today` is YYYY-MM-DD, from the server. */
+export function FollowUpBadge({ followUp, today, quiet = false }: { followUp?: string; today: string; quiet?: boolean }) {
+  const state = followUpState(followUp, today);
+  if (state === 'none' || !followUp) return quiet ? null : <span className="text-xs text-gray-400">—</span>;
+  if (state === 'overdue') {
+    const late = daysBetween(followUp, today);
+    return <span className="inline-block whitespace-nowrap rounded bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-900/60 dark:text-red-200">Overdue {late}d</span>;
+  }
+  if (state === 'today') {
+    return <span className="inline-block whitespace-nowrap rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">Due today</span>;
+  }
+  return <span className="whitespace-nowrap text-xs text-gray-600 dark:text-gray-300">{shortDay(followUp)}</span>;
 }
 
 export function TagLink({ tag }: { tag: string }) {
