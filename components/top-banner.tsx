@@ -83,7 +83,7 @@ export default function TopBanner({ initial }: { initial: BannerConfig }) {
   const h = shown.height;
   const stripHeight = `clamp(48px, ${(h / 14.4).toFixed(2)}vw, ${h}px)`;
   const textBlock = (shown.title || shown.subtitle) && (
-    <div className={`relative z-10 flex h-full flex-col justify-center px-6 md:px-10 ${shown.align === 'center' ? 'items-center text-center' : 'items-start'}`}>
+    <div className={`relative z-10 flex h-full flex-col justify-center px-6 md:px-10 ${shown.align === 'center' ? 'items-center text-center' : shown.align === 'right' ? 'items-end text-right' : 'items-start'}`}>
       {shown.title && <p className="text-xl font-bold text-white drop-shadow md:text-3xl">{shown.title}</p>}
       {shown.subtitle && <p className="mt-1 hidden max-w-3xl text-sm text-white/90 drop-shadow sm:block md:text-base">{shown.subtitle}</p>}
     </div>
@@ -98,7 +98,7 @@ export default function TopBanner({ initial }: { initial: BannerConfig }) {
         <img src={shown.image} alt="" className={`absolute inset-0 h-full w-full ${shown.fit === 'contain' ? 'object-contain' : 'object-cover'}`} />
       )}
       {shown.image && (shown.title || shown.subtitle) && (
-        <div className={`absolute inset-0 ${shown.align === 'center' ? 'bg-black/35' : 'bg-gradient-to-r from-black/60 via-black/25 to-transparent'}`} />
+        <div className={`absolute inset-0 ${shown.align === 'center' ? 'bg-black/35' : shown.align === 'right' ? 'bg-gradient-to-l from-black/60 via-black/25 to-transparent' : 'bg-gradient-to-r from-black/60 via-black/25 to-transparent'}`} />
       )}
       {textBlock}
     </div>
@@ -196,6 +196,7 @@ export default function TopBanner({ initial }: { initial: BannerConfig }) {
               <select value={draft.align} onChange={(e) => set({ align: e.target.value as BannerConfig['align'] })} className="mt-1 w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 font-normal dark:border-gray-700 dark:bg-gray-950">
                 <option value="left">Left</option>
                 <option value="center">Centre</option>
+                <option value="right">Right</option>
               </select>
             </label>
           </div>

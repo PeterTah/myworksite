@@ -11,7 +11,7 @@ export interface BannerConfig {
   height: number;
   /** cover: fill the strip (may crop); contain: show the whole image */
   fit: 'cover' | 'contain';
-  align: 'left' | 'center';
+  align: 'left' | 'center' | 'right';
   /** Show the "Add a banner" strip while no banner is set */
   placeholder: boolean;
 }
@@ -45,7 +45,7 @@ export function normaliseBanner(input: Partial<BannerConfig> | null | undefined)
     link: safeUrl(b.link),
     height: Number.isFinite(height) ? Math.min(400, Math.max(48, Math.round(height))) : DEFAULT_BANNER.height,
     fit: b.fit === 'contain' ? 'contain' : 'cover',
-    align: b.align === 'center' ? 'center' : 'left',
+    align: b.align === 'center' || b.align === 'right' ? b.align : 'left',
     placeholder: b.placeholder !== false,
   };
 }
