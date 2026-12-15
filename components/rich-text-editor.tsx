@@ -115,7 +115,7 @@ export default function RichTextEditor({ content, onChange, placeholder = 'Start
           ? 'prose fm-prose mx-auto max-w-[880px] min-h-full focus:outline-none px-10 py-8'
           : `prose max-w-none focus:outline-none px-6 py-4 ${compact ? 'min-h-[180px]' : 'min-h-[400px]'}`,
       },
-      handlePaste: (view, event) => {
+      handlePaste: (_view, event) => {
         // Screenshots and copied images arrive as files. Word also adds a picture of the
         // copied text, so files only win when the HTML has no text of its own.
         const images = imageFilesFrom(event.clipboardData?.files);
@@ -126,13 +126,11 @@ export default function RichTextEditor({ content, onChange, placeholder = 'Start
           return true;
         }
 
-        // Let the editor handle plain-text pastes and anything pasted inside a code block
-        if (!html || view.state.selection.$from.parent.type.name === 'codeBlock') {
-          return false;
-        }
-        editor?.commands.insertContent(cleanPastedHtml(html));
-        return true;
+        // Everything else goes through the editor's own paste, which cleans it with
+        // transformPastedHTML below and collapses the line breaks Word puts in its HTML
+        return false;
       },
+      transformPastedHTML: (html) => cleanPastedHtml(html),
       handleDrop: (view, event, _slice, moved) => {
         if (moved) return false;
         const images = imageFilesFrom(event.dataTransfer?.files);
