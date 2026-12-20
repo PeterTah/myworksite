@@ -8,13 +8,18 @@
     powershell -ExecutionPolicy Bypass -File scripts\windows\install-startup.ps1 -AtBoot
 
   Options: -Port 3000   -StartNow:$false (only register, don't start it now)
+           -UpdateMinutes 0   (no automatic updates: use this on a development PC, where an update
+                               would discard uncommitted changes)
+           -AllowSubnet 192.168.1.0/24   (only this computer and that network can connect)
   The app also updates itself from GitHub every 15 minutes when this folder is a git clone (see start-logbook.ps1).
   Remove it again with uninstall-startup.ps1.
 #>
 param(
   [switch]$AtBoot,
   [int]$Port = 3000,
-  [bool]$StartNow = $true
+  [bool]$StartNow = $true,
+  [int]$UpdateMinutes = 15,
+  [ValidatePattern('^$|^\d{1,3}(\.\d{1,3}){3}/\d{1,2}$')][string]$AllowSubnet = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -28,10 +33,13 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
   exit 1
 }
 
+$extra = "-UpdateMinutes $UpdateMinutes"
+if ($AllowSubnet) { $extra += " -AllowSubnet $AllowSubnet" }
+
 # conhost --headless runs PowerShell with no window at all. "-WindowStyle Hidden" alone is not enough
 # on Windows 11, where Windows Terminal opens the window and ignores that flag.
 $action = New-ScheduledTaskAction -Execute 'conhost.exe' `
-  -Argument "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$script`" -Port $Port" `
+  -Argument "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$script`" -Port $Port $extra" `
   -WorkingDirectory $root
 
 $settings = New-ScheduledTaskSettingsSet `

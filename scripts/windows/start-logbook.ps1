@@ -2,13 +2,14 @@
   Starts My Logbook in production mode, keeps it running, and keeps it up to date from GitHub.
   Used by the scheduled task that install-startup.ps1 creates; you can also run it by hand.
 
-    powershell -ExecutionPolicy Bypass -File scripts\windows\start-logbook.ps1 [-Port 3000] [-Rebuild] [-UpdateMinutes 15] [-Branch main]
+    powershell -ExecutionPolicy Bypass -File scripts\windows\start-logbook.ps1 [-Port 3000] [-Rebuild] [-UpdateMinutes 15] [-Branch main] [-AllowSubnet 192.168.1.0/24]
 
   -Rebuild        build the app again before starting
   -UpdateMinutes  how often to check GitHub for a new version (0 = never). When there is one it
                   downloads it, rebuilds and restarts. If the new version fails to build it goes
                   back to the previous version and keeps that running.
   -Branch         the branch to follow (default: main)
+  -AllowSubnet    only accept connections from this computer and this IPv4 subnet (default: no restriction)
 
   Logs: logs\logbook.log (start-ups, updates, builds) and logs\server.log (the running server).
   Your notes (notes\), settings (.settings\) and backups (backups\) are not in git, so updates never touch them.
@@ -17,7 +18,8 @@ param(
   [int]$Port = 3000,
   [switch]$Rebuild,
   [int]$UpdateMinutes = 15,
-  [string]$Branch = 'main'
+  [string]$Branch = 'main',
+  [ValidatePattern('^$|^\d{1,3}(\.\d{1,3}){3}/\d{1,2}$')][string]$AllowSubnet = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -81,11 +83,16 @@ function Build-App {
 
 # ---- the server, run as a background child process so this script can check for updates meanwhile ----
 $server = $null
+$preload = ''
+if ($AllowSubnet) {
+  $env:LOGBOOK_ALLOW_SUBNET = $AllowSubnet
+  $preload = "--require `"$(Join-Path $PSScriptRoot 'allow-subnet.cjs')`" "
+}
 
 function Start-Server {
   Write-Log "Starting My Logbook on http://localhost:$Port"
   $script:server = Start-Process -FilePath 'cmd.exe' -WindowStyle Hidden -PassThru -WorkingDirectory $root `
-    -ArgumentList '/c', "`"`"$node`" node_modules\next\dist\bin\next start -p $Port >> `"$serverLog`" 2>&1`""
+    -ArgumentList '/c', "`"`"$node`" ${preload}node_modules\next\dist\bin\next start -p $Port >> `"$serverLog`" 2>&1`""
   $null = $script:server.Handle   # keep the handle so ExitCode can be read later
 }
 
