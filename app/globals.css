@@ -104,6 +104,12 @@
 }
 
 /* Base */
+/* Native scrollbars, pickers and drop-down lists follow the theme */
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+html { scrollbar-color: var(--color-gray-300) transparent; }
+html.dark { scrollbar-color: var(--color-gray-700) var(--color-gray-950); }
+
 body {
   background: #f8fafc;
   color: #0f172a;
@@ -378,6 +384,7 @@ aside { scrollbar-width: thin; scrollbar-color: var(--color-gray-300) transparen
   margin: 1.5rem 0;
   border: 1px solid var(--cb-border);
   border-radius: 0.5rem;
+  color-scheme: dark;
   overflow: hidden;
   background: var(--cb-bg);
   color: var(--cb-fg);
@@ -386,6 +393,7 @@ aside { scrollbar-width: thin; scrollbar-color: var(--color-gray-300) transparen
 /* Light theme: chosen, or following the app while it's in light mode */
 .cb-light,
 html:not(.dark) .cb-auto {
+  color-scheme: light;
   --cb-bg: #f6f8fa;
   --cb-head: #eaeef2;
   --cb-border: #d0d7de;

@@ -196,7 +196,7 @@ export default function NoteEditor({ note, prefill, onSave, onCancel, isSubmitti
               className={`flex-1 ${inputCls}`}
               placeholder="Add a tag and press Enter"
             />
-            <button type="button" onClick={handleAddTag} className="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600">
+            <button type="button" onClick={handleAddTag} className="px-4 py-2 text-sm font-medium bg-gray-200 dark:bg-gray-700 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600">
               Add
             </button>
           </div>

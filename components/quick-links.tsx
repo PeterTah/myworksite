@@ -6,7 +6,7 @@ import { openDailyNoteAction } from '@/app/actions';
 
 export const TOOL_LINKS: { href: string; label: string; short: string; icon: string }[] = [
   { href: '/views?view=open-cases', label: 'Open cases', short: 'Open cases', icon: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11' },
-  { href: '/similar', label: 'Find a similar case (paste an error)', short: 'Similar cases', icon: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35M11 8v3M11 14h.01' },
+  { href: '/similar', label: 'Find a similar case (paste an error)', short: 'Similar cases', icon: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35M8 11l2 2 4-4' },
   { href: '/meetings/new', label: 'Record a meeting', short: 'Record', icon: 'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3' },
   { href: '/views', label: 'Views: filter notes', short: 'Filters', icon: 'M3 4h18l-7 8.5V19l-4 2v-8.5z' },
   { href: '/tags', label: 'Tags', short: 'Tags', icon: 'M20.59 13.41 13.42 20.6a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01' },
@@ -16,7 +16,7 @@ export const TOOL_LINKS: { href: string; label: string; short: string; icon: str
 ];
 
 export const HOME_ICON = 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z';
-export const TODAY_ICON = 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z';
+export const TODAY_ICON = 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01';
 
 export function ToolIcon({ d, className = 'h-4 w-4' }: { d: string; className?: string }) {
   return (
@@ -43,7 +43,7 @@ export default function QuickLinks() {
   return (
     <nav aria-label="Navigate" className="mb-6">
       <h2 className="eyebrow mb-4 px-2">Navigate</h2>
-      <div className="grid grid-cols-2 gap-x-0.5 gap-y-px">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-0.5 gap-y-px">
         <Link href="/" aria-current={pathname === '/' ? 'page' : undefined} className={`${item} ${pathname === '/' ? 'is-active' : ''}`}>
           <ToolIcon d={HOME_ICON} className="h-3.5 w-3.5" />
           <span className="truncate">Home</span>
