@@ -3,17 +3,120 @@
 /* Make Tailwind's dark: variant follow the .dark class set by the theme toggle */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Design tokens: cool slate neutrals and one blue accent. Every gray-* and blue-* class reads these. */
+@theme {
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-plex), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-gray-50: #f8fafc;
+  --color-gray-100: #f1f5f9;
+  --color-gray-200: #e2e8f0;
+  --color-gray-300: #cbd5e1;
+  --color-gray-400: #94a3b8;
+  --color-gray-500: #64748b;
+  --color-gray-600: #475569;
+  --color-gray-700: #334155;
+  --color-gray-800: #1e293b;
+  --color-gray-900: #0f172a;
+  --color-gray-950: #020617;
+
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bfdbfe;
+  --color-blue-300: #93c5fd;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+  --color-blue-800: #1e40af;
+  --color-blue-900: #1e3a8a;
+  --color-blue-950: #172554;
+}
+
+@layer base {
+  /* Borders without a colour class are soft, not black */
+  *, ::before, ::after { border-color: var(--color-gray-200); }
+  .dark *, .dark ::before, .dark ::after { border-color: var(--color-gray-700); }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.015em; }
+}
+
+@layer components {
+  /* Small capital headings in the sidebar and cards */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-gray-500);
+  }
+  .dark .eyebrow { color: var(--color-gray-400); }
+
+  /* Rounded counts next to sidebar rows and card titles */
+  .count-pill {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border: 1px solid var(--color-gray-200);
+    border-radius: 9999px;
+    background: var(--color-gray-50);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-gray-500);
+  }
+  .dark .count-pill { border-color: var(--color-gray-700); background: var(--color-gray-800); color: var(--color-gray-400); }
+
+  /* Keyboard hints */
+  .key-hint {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+    border: 1px solid var(--color-gray-200);
+    border-radius: 4px;
+    background: var(--color-gray-100);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-gray-500);
+    white-space: nowrap;
+  }
+  .dark .key-hint { border-color: var(--color-gray-700); background: var(--color-gray-800); color: var(--color-gray-400); }
+
+  /* Sidebar rows */
+  .side-row { border-radius: 0.625rem; color: var(--color-gray-700); transition: background-color 120ms ease; }
+  .side-row:hover { background: rgb(255 255 255 / 0.7); }
+  .side-row.is-active { background: #fff; color: var(--color-blue-600); font-weight: 500; box-shadow: 0 0 0 1px var(--color-gray-200), 0 1px 2px rgb(15 23 42 / 0.06); }
+  .dark .side-row { color: var(--color-gray-300); }
+  .dark .side-row:hover { background: var(--color-gray-800); }
+  .dark .side-row.is-active { background: var(--color-gray-800); color: var(--color-blue-400); box-shadow: 0 0 0 1px var(--color-gray-700); }
+
+  /* White panels on the page background */
+  .panel { border: 1px solid var(--color-gray-200); border-radius: 1rem; background: #fff; box-shadow: 0 1px 3px rgb(15 23 42 / 0.06); }
+  .dark .panel { border-color: var(--color-gray-800); background: var(--color-gray-900); box-shadow: none; }
+}
+
 /* Base */
 body {
-  background: #ffffff;
-  color: #000000;
-  font-family: Arial, Helvetica, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: var(--font-sans);
 }
 
 .dark body {
-  background: #0a0a0a;
-  color: #ffffff;
+  background: #020617;
+  color: #f1f5f9;
 }
+
+aside { scrollbar-width: thin; scrollbar-color: var(--color-gray-300) transparent; }
+.dark aside { scrollbar-color: var(--color-gray-700) transparent; }
 
 /* Typography styles for prose content (rendered articles and the editor) */
 .prose {
@@ -216,7 +319,7 @@ body {
   left: 50%;
   bottom: calc(100% + 4px);
   transform: translateX(-50%);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.7rem;
   font-weight: 500;
   color: #fff;
@@ -679,7 +782,10 @@ html:not(.dark) .cb-auto {
 .wikilink-option-hint { font-size: 11.5px; color: #6b7280; }
 .dark .wikilink-option-hint { color: #9ca3af; }
 
-/* The banner stays pinned at the top while scrolling; sticky panels sit just below it */
-:root { --banner-h: 0px; }
-.below-banner { top: var(--banner-h); }
-.screen-below-banner { height: calc(100vh - var(--banner-h)); }
+/* The banner, and on wide screens the header, stay pinned while scrolling; sticky panels sit just below them */
+:root { --banner-h: 0px; --header-h: 0px; --top-h: calc(var(--banner-h) + var(--header-h)); }
+@media (min-width: 64rem) { :root { --header-h: 60px; } }
+.site-header { top: var(--banner-h); }
+.below-banner { top: var(--top-h); }
+.screen-below-banner { height: calc(100vh - var(--top-h)); }
+.page-below-banner { min-height: calc(100vh - var(--top-h)); }

@@ -44,13 +44,13 @@ export default function MobileNav({ tree, sections, meetings, srs }: { tree: Cat
       {open && (
         <div className="fixed inset-0 z-[90] md:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[85vw] max-w-xs overflow-y-auto bg-white p-5 shadow-xl dark:bg-gray-900">
+          <aside className="absolute inset-y-0 left-0 w-[85vw] max-w-xs overflow-y-auto bg-gray-100 p-3 shadow-xl dark:bg-gray-900">
             <button type="button" onClick={() => setOpen(false)} className="absolute right-3 top-3 rounded p-1.5 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Close navigation">
               <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" viewBox="0 0 24 24" aria-hidden>
                 <path d="M6 6l12 12M18 6 6 18" />
               </svg>
             </button>
-            <div className="pt-6">
+            <div className="pt-3">
               <KBSidebar tree={tree} sections={sections} meetings={meetings} srs={srs} />
             </div>
           </aside>

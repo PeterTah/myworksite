@@ -127,7 +127,12 @@ export function StatusBadge({ status }: { status?: string }) {
   if (!status) return null;
   const info = statusInfo(status);
   const color = info?.className ?? 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200';
-  return <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs font-medium ${color}`}>{info?.label ?? status}</span>;
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ring-current/15 ${color}`}>
+      <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden />
+      {info?.label ?? status}
+    </span>
+  );
 }
 
 export function SeverityBadge({ severity, short = false }: { severity?: string; short?: boolean }) {
@@ -155,17 +160,17 @@ export function FollowUpBadge({ followUp, today, quiet = false }: { followUp?: s
   if (state === 'none' || !followUp) return quiet ? null : <span className="text-xs text-gray-400">—</span>;
   if (state === 'overdue') {
     const late = daysBetween(followUp, today);
-    return <span className="inline-block whitespace-nowrap rounded bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-900/60 dark:text-red-200">Overdue {late}d</span>;
+    return <span className="inline-block whitespace-nowrap rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-900/60 dark:text-red-200">Overdue {late}d</span>;
   }
   if (state === 'today') {
-    return <span className="inline-block whitespace-nowrap rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">Due today</span>;
+    return <span className="inline-block whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">Due today</span>;
   }
   return <span className="whitespace-nowrap text-xs text-gray-600 dark:text-gray-300">{shortDay(followUp)}</span>;
 }
 
 export function TagLink({ tag }: { tag: string }) {
   return (
-    <Link href={`/tags/${encodeURIComponent(tag)}`} className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-3 py-1.5 rounded hover:ring-1 hover:ring-blue-400">
+    <Link href={`/tags/${encodeURIComponent(tag)}`} className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-3 py-1 rounded-full hover:ring-1 hover:ring-blue-400">
       #{tag}
     </Link>
   );

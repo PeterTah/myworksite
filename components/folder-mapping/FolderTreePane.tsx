@@ -324,7 +324,7 @@ export default function FolderTreePane({ onMapRequest }: { onMapRequest: (hint?:
             ))}
           </div>
 
-          <div className="flex items-center justify-between px-3 pb-1 pt-2.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--fm-muted)]">
+          <div className="flex items-center justify-between px-3 pb-1 pt-2.5 eyebrow">
             <span>Mapped folders</span>
             <button
               onClick={toggleFilesInTree}

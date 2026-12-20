@@ -11,10 +11,10 @@ export interface SrStatus {
 
 /** The support workflow, in order */
 export const SR_STATUSES: SrStatus[] = [
-  { value: 'new', label: 'New', className: 'bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-200', active: true },
-  { value: 'investigating', label: 'Investigating', className: 'bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200', active: true },
-  { value: 'waiting-customer', label: 'Waiting on customer', className: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200', active: true },
-  { value: 'waiting-engineering', label: 'Waiting on engineering', className: 'bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200', active: true },
+  { value: 'new', label: 'New', className: 'bg-blue-50 text-blue-700 dark:bg-blue-900/50 dark:text-blue-200', active: true },
+  { value: 'investigating', label: 'Investigating', className: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200', active: true },
+  { value: 'waiting-customer', label: 'Waiting on customer', className: 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-200', active: true },
+  { value: 'waiting-engineering', label: 'Waiting on engineering', className: 'bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-900/50 dark:text-fuchsia-200', active: true },
   { value: 'monitoring', label: 'Monitoring', className: 'bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-200', active: true },
   { value: 'resolved', label: 'Resolved', className: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200', active: false },
   { value: 'closed', label: 'Closed', className: 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200', active: false },

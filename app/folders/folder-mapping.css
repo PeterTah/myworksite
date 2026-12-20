@@ -5,16 +5,18 @@
 
 .fm {
   --fm-bg: #ffffff;
-  --fm-sidebar: #f5f6f8;
-  --fm-list: #fafbfc;
+  --fm-sidebar: #f1f5f9;
+  --fm-list: #f8fafc;
   --fm-canvas: #ffffff;
-  --fm-border: #e4e6eb;
-  --fm-border-strong: #cfd3da;
-  --fm-text: #1f2328;
-  --fm-muted: #6b7280;
+  --fm-border: #e2e8f0;
+  --fm-border-strong: #cbd5e1;
+  --fm-text: #0f172a;
+  --fm-muted: #64748b;
   --fm-accent: #2563eb;
   --fm-accent-soft: rgba(37, 99, 235, 0.08);
   --fm-hover: rgba(15, 23, 42, 0.045);
+  --fm-row-selected: #ffffff;
+  --fm-row-ring: #e2e8f0;
   --fm-hover-strong: rgba(15, 23, 42, 0.08);
   --fm-selected: rgba(37, 99, 235, 0.12);
   --fm-multi: rgba(37, 99, 235, 0.07);
@@ -23,22 +25,24 @@
   --fm-warn-soft: rgba(245, 158, 11, 0.14);
   --fm-folder: #e0a526;
   --fm-guide: rgba(15, 23, 42, 0.08);
-  --fm-code-bg: #f8f9fb;
+  --fm-code-bg: #f8fafc;
   color: var(--fm-text);
 }
 
 .dark .fm {
-  --fm-bg: #1b1d22;
-  --fm-sidebar: #17191d;
-  --fm-list: #1b1d22;
-  --fm-canvas: #1f2126;
-  --fm-border: #2b2e35;
-  --fm-border-strong: #3a3e47;
-  --fm-text: #dfe2e7;
-  --fm-muted: #8b919d;
-  --fm-accent: #5b9bff;
+  --fm-bg: #0f172a;
+  --fm-sidebar: #0b1223;
+  --fm-list: #0f172a;
+  --fm-canvas: #0f172a;
+  --fm-border: #1e293b;
+  --fm-border-strong: #334155;
+  --fm-text: #e2e8f0;
+  --fm-muted: #94a3b8;
+  --fm-accent: #60a5fa;
   --fm-accent-soft: rgba(91, 155, 255, 0.1);
   --fm-hover: rgba(255, 255, 255, 0.04);
+  --fm-row-selected: #1e293b;
+  --fm-row-ring: #334155;
   --fm-hover-strong: rgba(255, 255, 255, 0.08);
   --fm-selected: rgba(91, 155, 255, 0.18);
   --fm-multi: rgba(91, 155, 255, 0.1);
@@ -47,13 +51,13 @@
   --fm-warn-soft: rgba(245, 158, 11, 0.12);
   --fm-folder: #e8b54a;
   --fm-guide: rgba(255, 255, 255, 0.06);
-  --fm-code-bg: #1a1c20;
+  --fm-code-bg: #0b1223;
 }
 
 .fm-shell {
   background: var(--fm-bg);
   border: 1px solid var(--fm-border);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -12px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
 .fm-scroll { scrollbar-width: thin; scrollbar-color: var(--fm-border-strong) transparent; }
@@ -62,16 +66,11 @@
 .fm-tree-row { position: relative; transition: background-color 120ms ease, color 120ms ease; }
 .fm-tree-row:hover { background: var(--fm-hover); }
 .fm-tree-row.fm-multi { background: var(--fm-multi); }
-.fm-tree-row.fm-selected { background: var(--fm-selected); color: var(--fm-text); }
-.fm-tree-row.fm-selected::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 5px;
-  bottom: 5px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--fm-accent);
+.fm-tree-row.fm-selected {
+  background: var(--fm-row-selected);
+  color: var(--fm-accent);
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px var(--fm-row-ring), 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 [role="tree"]:focus-visible .fm-focused,
 [role="listbox"]:focus-visible .fm-focused { box-shadow: inset 0 0 0 1px var(--fm-accent); }
@@ -120,17 +119,17 @@
 .fm-input {
   background: var(--fm-bg);
   border: 1px solid var(--fm-border);
-  border-radius: 6px;
-  padding: 0.4rem 0.6rem;
+  border-radius: 10px;
   color: var(--fm-text);
   outline: none;
   transition: border-color 120ms ease, box-shadow 120ms ease;
 }
+@layer components { .fm-input { padding: 0.4rem 0.6rem; } }
 .fm-input::placeholder { color: var(--fm-muted); }
 .fm-input:focus { border-color: var(--fm-accent); box-shadow: 0 0 0 3px var(--fm-accent-soft); }
 
 .fm-btn, .fm-btn-primary, .fm-btn-danger {
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 0.4rem 0.8rem;
   font-size: 13px;
   font-weight: 500;
@@ -139,7 +138,7 @@
 }
 .fm-btn { border: 1px solid var(--fm-border); background: var(--fm-bg); color: var(--fm-text); }
 .fm-btn:hover { background: var(--fm-hover-strong); }
-.fm-btn-primary { background: var(--fm-accent); color: #fff; }
+.fm-btn-primary { background: #2563eb; color: #fff; }
 .fm-btn-primary:hover { filter: brightness(1.08); }
 .fm-btn-danger { background: #dc2626; color: #fff; }
 .fm-btn-danger:hover { background: #b91c1c; }
@@ -151,7 +150,7 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--fm-muted);
   flex-shrink: 0;
   transition: background-color 120ms ease, color 120ms ease;

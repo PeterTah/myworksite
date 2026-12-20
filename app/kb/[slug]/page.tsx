@@ -21,11 +21,12 @@ import {
   StatusBadge,
   TagLink,
 } from "@/components/note-extras";
+import { PinButton } from "@/components/pins";
 import SrLogUpdate from "@/components/sr-log-update";
 import { effectiveStatus, localDate, srNumber } from "@/lib/sr";
 
 const btn =
-  "inline-flex items-center gap-1.5 rounded-md border border-gray-300 dark:border-gray-600 px-3 py-1.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800";
+  "inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900 px-3 py-1.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const note = await getNoteBySlug((await params).slug);
@@ -91,6 +92,7 @@ export default async function ArticlePage({
               Promote to runbook
             </Link>
           )}
+          <PinButton slug={article.slug} className="px-3! py-1.5! text-sm!" />
           <Link href={`/kb/${article.slug}/history`} className={btn}>History</Link>
           <ExportButton note={article} />
           <NoteActions slug={article.slug} title={article.title} redirectTo="/" />
@@ -101,7 +103,7 @@ export default async function ArticlePage({
 
       {/* TITLE */}
       <div>
-        <h1 className="text-4xl md:text-5xl font-bold">{article.title}</h1>
+        <h1 className="text-3xl md:text-4xl font-bold">{article.title}</h1>
         {article.description && <p className="text-gray-500 dark:text-gray-400 mt-3 text-lg">{article.description}</p>}
         <div className="flex items-center gap-3 mt-4 flex-wrap">
           <StatusBadge status={srStatus} />
@@ -118,7 +120,7 @@ export default async function ArticlePage({
 
       {/* CASE DETAILS */}
       {caseRows.some(([, v]) => v) && (
-        <dl className="grid gap-x-6 gap-y-2 rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        <dl className="grid gap-x-6 gap-y-2 panel p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
           {caseRows.filter(([, v]) => v).map(([k, v]) => (
             <div key={k} className={k === "Resolution" ? "sm:col-span-2 lg:col-span-3" : ""}>
               <dt className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{k}</dt>

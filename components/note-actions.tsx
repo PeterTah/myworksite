@@ -56,7 +56,7 @@ export default function NoteActions({ slug, title, redirectTo, size = 'md', vari
           type="button"
           onClick={() => setConfirming(false)}
           disabled={isPending}
-          className={`${base} border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800`}
+          className={`${base} rounded-lg! border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900 hover:bg-gray-100 dark:hover:bg-gray-800`}
         >
           Cancel
         </button>
@@ -89,7 +89,7 @@ export default function NoteActions({ slug, title, redirectTo, size = 'md', vari
       <Link
         href={`/notes/${slug}/edit`}
         aria-label={`Edit ${title}`}
-        className={`${base} border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800`}
+        className={`${base} rounded-lg! border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800`}
       >
         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
           <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
@@ -100,7 +100,7 @@ export default function NoteActions({ slug, title, redirectTo, size = 'md', vari
         type="button"
         onClick={() => setConfirming(true)}
         aria-label={`Delete ${title}`}
-        className={`${base} border-gray-300 dark:border-gray-600 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950`}
+        className={`${base} rounded-lg! border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950`}
       >
         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
           <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />

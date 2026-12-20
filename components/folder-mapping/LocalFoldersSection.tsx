@@ -123,12 +123,12 @@ export default function LocalFoldersSection() {
     }
   };
 
-  const iconBtn = 'p-1 rounded text-gray-500 hover:text-blue-600 hover:bg-gray-100 dark:hover:bg-gray-800';
+  const iconBtn = 'p-1 rounded text-gray-400 hover:text-blue-600 hover:bg-white dark:hover:bg-gray-800';
 
   return (
     <section
       aria-label="Local folders"
-      className={`fm mt-8 rounded-md text-inherit transition-shadow ${dragOver ? 'ring-2 ring-blue-500 ring-offset-4 ring-offset-white dark:ring-offset-gray-900' : ''}`}
+      className={`fm mt-4 rounded-md text-inherit transition-shadow ${dragOver ? 'ring-2 ring-blue-500 ring-offset-4 ring-offset-white dark:ring-offset-gray-900' : ''}`}
       onDragOver={(e) => {
         // Only external drops (files or text); note cards dragged within the app are ignored
         if (e.dataTransfer.types.includes('Files') || e.dataTransfer.types.includes('text/uri-list')) {
@@ -139,15 +139,15 @@ export default function LocalFoldersSection() {
       onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setDragOver(false)}
       onDrop={onDrop}
     >
-      <div className="group mb-3 flex items-center justify-between gap-2">
+      <div className="group mb-1 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setSectionCollapsed(!collapsed)}
           aria-expanded={!collapsed}
-          className="flex min-w-0 items-center gap-1.5 text-left"
+          className="flex min-w-0 items-center gap-1 pl-2 text-left"
         >
           <ChevronIcon width={12} height={12} strokeWidth={2.5} className={`fm-chevron shrink-0 text-gray-400 ${collapsed ? '' : 'rotate-90'}`} />
-          <h2 className="truncate whitespace-nowrap text-lg font-bold">Local Folders</h2>
+          <h2 className="eyebrow truncate whitespace-nowrap">Local Folders</h2>
           <span
             className={`ml-1 h-1.5 w-1.5 shrink-0 rounded-full ${live ? 'bg-emerald-400' : 'bg-amber-400'}`}
             title={live ? 'Watching mapped folders for changes' : 'Live updates disconnected; reconnecting…'}
@@ -178,7 +178,7 @@ export default function LocalFoldersSection() {
               </button>
             </span>
           )}
-          <button type="button" onClick={() => setMapper({})} title="Map a local folder" aria-label="Map a local folder" className={iconBtn}>
+          <button type="button" onClick={() => setMapper({})} title="Map a local folder" aria-label="Map a local folder" className={`${iconBtn} mr-3`}>
             <PlusIcon width={15} height={15} strokeWidth={2.5} />
           </button>
         </div>
@@ -186,17 +186,7 @@ export default function LocalFoldersSection() {
 
       {!collapsed && (
         <>
-          {roots.length === 0 ? (
-            <button
-              type="button"
-              onClick={() => setMapper({})}
-              className="w-full rounded border border-dashed border-gray-300 px-3 py-4 text-center text-xs text-gray-500 hover:border-blue-400 hover:text-blue-600 dark:border-gray-700"
-            >
-              Map a folder from your computer
-              <br />
-              <span className="text-gray-400">or drop a folder path here</span>
-            </button>
-          ) : (
+          {roots.length > 0 && (
             <>
               <div className="relative mb-2">
                 <SearchIcon width={13} height={13} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -212,7 +202,7 @@ export default function LocalFoldersSection() {
                   }}
                   placeholder="Search folders and files"
                   aria-label="Search local folders and files"
-                  className="w-full rounded border border-gray-200 bg-white py-1 pl-7 pr-6 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800"
+                  className="w-full rounded-lg border border-gray-200 bg-white py-1 pl-7 pr-6 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800"
                 />
                 {query && (
                   <button onClick={clearSearch} aria-label="Clear search" className="absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">
@@ -236,9 +226,7 @@ export default function LocalFoldersSection() {
                           key={view}
                           type="button"
                           onClick={() => showView(view)}
-                          className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm ${
-                            active ? 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300' : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'
-                          }`}
+                          className={`side-row flex w-full items-center gap-2 px-2 py-1.5 text-sm ${active ? 'is-active' : ''}`}
                         >
                           {icon}
                           {label}
@@ -250,6 +238,19 @@ export default function LocalFoldersSection() {
                 </>
               )}
             </>
+          )}
+          {/* Until a folder of your own is mapped (the notes folder is always listed) */}
+          {roots.every((r) => r.builtin) && (
+            <button
+              type="button"
+              onClick={() => setMapper({})}
+              className="mt-2 flex w-full items-center gap-2.5 rounded-xl border border-dashed border-gray-300 bg-gray-50 px-3 py-3 text-left text-[13px] leading-[19px] text-gray-500 hover:border-blue-400 hover:text-blue-600 dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-400"
+            >
+              <svg className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden>
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10.5v5M9.5 13h5" />
+              </svg>
+              Map a folder or drop a path here
+            </button>
           )}
         </>
       )}

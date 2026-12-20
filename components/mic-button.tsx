@@ -20,7 +20,7 @@ export default function MicButton({ onText, label = 'this field', className = ''
 
   const title = listening ? 'Stop voice typing' : `Voice typing into ${label}`;
   return (
-    <span className={`relative inline-flex ${className}`}>
+    <span className={`${className.includes('absolute') ? '' : 'relative'} inline-flex ${className}`}>
       <button
         type="button"
         title={title}

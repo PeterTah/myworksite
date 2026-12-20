@@ -47,7 +47,7 @@ const smallLabel = 'block text-xs font-medium mb-1 text-gray-600 dark:text-gray-
 const toHtml = (note?: { content?: string; contentType?: string }) =>
   !note?.content || typeof document === 'undefined' ? '' : note.contentType === 'html' ? note.content : markdownToEditorHtml(note.content).html;
 
-const inputCls = 'w-full border dark:border-gray-700 bg-white dark:bg-gray-900 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500';
+const inputCls = 'w-full border dark:border-gray-700 bg-white dark:bg-gray-900 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
 
 export default function NoteEditor({ note, prefill, onSave, onCancel, isSubmitting = false, banner }: NoteEditorProps) {
   const start = note ?? prefill;
@@ -136,7 +136,7 @@ export default function NoteEditor({ note, prefill, onSave, onCancel, isSubmitti
   };
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
+    <form ref={formRef} onSubmit={handleSubmit} className="panel space-y-6 p-4 md:p-6">
       {banner}
 
       {!note && templates.length > 0 && (

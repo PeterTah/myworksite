@@ -103,7 +103,7 @@ export default function FolderWorkspace() {
       ['note', 'Note'],
     ];
     return (
-      <div ref={ref} style={{ height }} className="fm fm-shell relative flex flex-col overflow-hidden rounded-xl">
+      <div ref={ref} style={{ height }} className="fm fm-shell relative flex flex-col overflow-hidden rounded-2xl">
         <div role="tablist" aria-label="Pane" className="fm-segmented m-2 flex shrink-0 rounded-md p-0.5 text-[13px]">
           {tabs.map(([id, label]) => (
             <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`flex-1 rounded px-2 py-1.5 ${tab === id ? 'fm-seg-active' : ''}`}>
@@ -121,7 +121,7 @@ export default function FolderWorkspace() {
   }
 
   return (
-    <div ref={ref} style={{ height }} className="fm fm-shell relative overflow-hidden rounded-xl">
+    <div ref={ref} style={{ height }} className="fm fm-shell relative overflow-hidden rounded-2xl">
       <Group orientation="horizontal" id="folder-mapping-panes" defaultLayout={layout.defaultLayout} onLayoutChanged={layout.onLayoutChanged} className="h-full">
         <Panel id="tree" defaultSize="22" minSize={200} maxSize="45">
           <FolderTreePane onMapRequest={requestMap} />

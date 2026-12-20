@@ -51,12 +51,12 @@ export default function TOC() {
   if (headings.length === 0) return null;
 
   return (
-    <nav className="sticky" style={{ top: "calc(var(--banner-h) + 1.5rem)" }} aria-label="Table of contents">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-3">
+    <nav className="sticky" style={{ top: "calc(var(--top-h) + 1.5rem)" }} aria-label="Table of contents">
+      <h3 className="eyebrow mb-3">
         On this page
       </h3>
 
-      <ul className="space-y-1 text-sm border-l dark:border-gray-700 overflow-y-auto" style={{ maxHeight: "calc(100vh - 8rem - var(--banner-h))" }}>
+      <ul className="space-y-1 text-sm border-l dark:border-gray-700 overflow-y-auto" style={{ maxHeight: "calc(100vh - 8rem - var(--top-h))" }}>
         {headings.map((h) => (
           <li key={h.id}>
             <a

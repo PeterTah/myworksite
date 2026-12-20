@@ -313,7 +313,7 @@ export default function FileList() {
       </div>
 
       {listView !== 'recent' && (
-        <div className="flex shrink-0 items-center border-b border-[var(--fm-border)] px-3 text-[11px] font-medium uppercase tracking-wide text-[var(--fm-muted)]">
+        <div className="flex shrink-0 items-center border-b border-[var(--fm-border)] px-3 eyebrow">
           <button onClick={() => setSort('name')} className="fm-sort flex flex-1 items-center gap-1 py-1.5 text-left text-[var(--fm-text)]">
             Name <SortIcon dir={sortDir} />
           </button>

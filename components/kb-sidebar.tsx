@@ -185,13 +185,13 @@ export default function KBSidebar({ tree, sections = ['Work'], activeNote, meeti
     const others = sections.filter(x => x !== section);
 
     return (
-      <nav key={section} aria-label={section} className={index > 0 ? 'mt-6' : ''}>
-        <div className="group flex items-center justify-between gap-2 mb-4">
+      <nav key={section} aria-label={section} className="mb-4">
+        <div className="group flex items-center justify-between gap-2 mb-1">
           <button
             type="button"
             onClick={() => toggleSection(section)}
             aria-expanded={sectionOpen}
-            className="flex items-center gap-1.5 min-w-0 text-left"
+            className="flex items-center gap-1 min-w-0 pl-2 text-left"
           >
             <svg
               className={`w-3 h-3 shrink-0 text-gray-400 transition-transform ${sectionOpen ? 'rotate-90' : ''}`}
@@ -199,7 +199,7 @@ export default function KBSidebar({ tree, sections = ['Work'], activeNote, meeti
             >
               <path strokeLinecap="round" strokeLinejoin="round" d="m9 18 6-6-6-6" />
             </svg>
-            <h2 className="font-bold text-lg whitespace-nowrap truncate">{section}</h2>
+            <h2 className="eyebrow whitespace-nowrap truncate">{section}</h2>
           </button>
           <div className="flex shrink-0 items-center gap-1">
             {sectionOpen && cats.length > 1 && (
@@ -212,7 +212,7 @@ export default function KBSidebar({ tree, sections = ['Work'], activeNote, meeti
                 }}
                 title={allCollapsed ? 'Expand all' : 'Collapse all'}
                 aria-label={allCollapsed ? `Expand all in ${section}` : `Collapse all in ${section}`}
-                className="hidden group-hover:block group-focus-within:block p-1 rounded text-gray-500 hover:text-blue-600 hover:bg-gray-100 dark:hover:bg-gray-800"
+                className="hidden group-hover:block group-focus-within:block p-1 rounded text-gray-500 hover:text-blue-600 hover:bg-white dark:hover:bg-gray-800"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
                   <path d={allCollapsed ? 'm7 15 5 5 5-5M7 9l5-5 5 5' : 'm7 20 5-5 5 5M7 4l5 5 5-5'} />
@@ -224,7 +224,7 @@ export default function KBSidebar({ tree, sections = ['Work'], activeNote, meeti
               onClick={() => setCreating(NEW_CATEGORY + section)}
               title={`New category in ${section}`}
               aria-label={`New category in ${section}`}
-              className="p-1 rounded text-gray-500 hover:text-blue-600 hover:bg-gray-100 dark:hover:bg-gray-800"
+              className="mr-3 p-1 rounded text-gray-400 hover:text-blue-600 hover:bg-white dark:hover:bg-gray-800"
             >
               <PlusIcon />
             </button>
@@ -269,7 +269,7 @@ export default function KBSidebar({ tree, sections = ['Work'], activeNote, meeti
               <p className="px-2 py-1 text-xs text-gray-400">No categories yet. Use + to add one.</p>
             )}
 
-            <div className="space-y-1">
+            <div className="space-y-px">
               {visibleCats.map((cat) => {
                 const open = isOpen(cat.name);
                 const subs = cat.subcategories.filter(sub => showAll || sub.notes.length > 0 || (here?.cat === cat.name && here.sub === sub.name));
@@ -321,7 +321,7 @@ export default function KBSidebar({ tree, sections = ['Work'], activeNote, meeti
 
                     {/* Nothing to show for a category whose notes all sit directly under it */}
                     {open && (subs.length > 0 || creating === cat.name || cat.count === 0) && (
-                      <div className="mt-0.5 mb-2 ml-3 pl-2 border-l border-gray-200 dark:border-gray-700 space-y-0.5">
+                      <div className="mt-0.5 mb-2 ml-3.5 pl-2 border-l border-gray-200 dark:border-gray-700 space-y-0.5">
                         {creating === cat.name && (
                           <InlineCreate
                             placeholder="New sub-category name"
@@ -391,7 +391,7 @@ export default function KBSidebar({ tree, sections = ['Work'], activeNote, meeti
         <button
           type="button"
           onClick={() => write(SHOW_EMPTY_KEY, showEmpty ? '0' : '1')}
-          className="mt-2 px-2 text-xs text-gray-400 hover:text-blue-600"
+          className="-mt-2 mb-3 px-6 text-xs text-gray-500 hover:text-blue-600"
         >
           {showEmpty ? 'Hide empty categories' : `Show ${emptyCount} empty`}
         </button>
@@ -434,8 +434,8 @@ function Row({ level, open, onToggle, label, count, href, active, within, action
   actions: React.ReactNode;
 }) {
   const labelClass = level === 0
-    ? `text-xs font-semibold uppercase tracking-wide ${active || within ? 'text-blue-700 dark:text-blue-300' : 'text-gray-500 dark:text-gray-400'}`
-    : `text-sm font-medium ${active ? 'text-blue-700 dark:text-blue-300' : 'text-gray-700 dark:text-gray-300'}`;
+    ? `text-sm ${active || within ? 'font-medium text-blue-600 dark:text-blue-400' : 'text-gray-800 dark:text-gray-200'}`
+    : `text-[13px] ${active ? 'font-medium text-blue-600 dark:text-blue-400' : 'text-gray-600 dark:text-gray-300'}`;
 
   const [over, setOver] = useState(false);
   const canDrop = !!drop?.dragging && !drop.isCurrent(drop.dragging);
@@ -456,12 +456,12 @@ function Row({ level, open, onToggle, label, count, href, active, within, action
         e.preventDefault();
         drop!.onDrop(JSON.parse(raw));
       }}
-      className={`group flex items-center gap-0.5 rounded pr-1 transition-colors ${
+      className={`side-row group flex min-h-[33px] items-center gap-0.5 pr-2 ${
         over
           ? 'bg-blue-100 ring-2 ring-blue-500 dark:bg-blue-900'
           : canDrop
             ? 'outline-1 outline-dashed outline-blue-300 dark:outline-blue-700'
-            : active ? 'bg-blue-100 dark:bg-blue-950 shadow-[inset_3px_0_0_#2563eb]' : 'hover:bg-gray-100 dark:hover:bg-gray-800'
+            : active ? 'is-active' : ''
       }`}
     >
       {onToggle ? (
@@ -470,7 +470,7 @@ function Row({ level, open, onToggle, label, count, href, active, within, action
           onClick={onToggle}
           aria-expanded={open}
           aria-label={`${open ? 'Collapse' : 'Expand'} ${label}`}
-          className={`flex items-center gap-1.5 py-1.5 pl-2 ${href ? 'pr-0.5' : 'flex-1 min-w-0 text-left'}`}
+          className={`flex items-center gap-1.5 py-1.5 pl-2 ${href ? 'pr-px' : 'flex-1 min-w-0 text-left'}`}
         >
           <svg
             className={`w-3 h-3 shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`}
@@ -489,7 +489,7 @@ function Row({ level, open, onToggle, label, count, href, active, within, action
         </Link>
       )}
       {/* Actions show on hover/focus; the count shows otherwise */}
-      <span className="text-xs text-gray-400 tabular-nums group-hover:hidden group-focus-within:hidden">{count}</span>
+      <span className="count-pill group-hover:hidden group-focus-within:hidden">{count}</span>
       <span className="hidden group-hover:flex group-focus-within:flex items-center">{actions}</span>
     </div>
   );

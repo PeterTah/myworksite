@@ -161,7 +161,7 @@ export default function RichTextEditor({ content, onChange, placeholder = 'Start
   }
 
   return (
-    <div className={pane ? 'flex h-full flex-col' : 'border dark:border-gray-700 rounded-lg'}>
+    <div className={pane ? 'flex h-full flex-col' : 'rounded-xl border border-gray-200 dark:border-gray-700'}>
       {compact ? <CompactToolbar editor={editor} onPickImages={pickImages} /> : <Toolbar editor={editor} onPickImages={pickImages} flat={pane} />}
       <input
         ref={fileInputRef}
@@ -185,7 +185,7 @@ export default function RichTextEditor({ content, onChange, placeholder = 'Start
           <EditorContent editor={editor} className="h-full" />
         </div>
       ) : (
-        <div className="bg-white dark:bg-gray-900 rounded-b-lg">
+        <div className="bg-white dark:bg-gray-900 rounded-b-xl">
           <EditorContent editor={editor} />
         </div>
       )}
@@ -243,7 +243,7 @@ function Toolbar({ editor, onPickImages, flat = false }: { editor: Editor; onPic
   };
 
   return (
-    <div className={flat ? 'shrink-0 border-b border-[var(--fm-border)] bg-[var(--fm-list)]' : 'below-banner sticky z-10 border-b dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-t-lg'}>
+    <div className={flat ? 'shrink-0 border-b border-[var(--fm-border)] bg-[var(--fm-list)]' : 'below-banner sticky z-10 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-t-xl'}>
       <div className="p-1.5 flex flex-wrap items-center gap-0.5">
         <Btn title="Undo (Ctrl+Z)" onClick={() => chain().undo().run()} disabled={!state.canUndo}><Icon d={I.undo} /></Btn>
         <Btn title="Redo (Ctrl+Shift+Z)" onClick={() => chain().redo().run()} disabled={!state.canRedo}><Icon d={I.redo} /></Btn>
@@ -254,7 +254,7 @@ function Toolbar({ editor, onPickImages, flat = false }: { editor: Editor; onPic
           value={state.block}
           onChange={(e) => setBlock(e.target.value)}
           title="Text style"
-          className="h-8 px-2 text-sm rounded border dark:border-gray-600 bg-white dark:bg-gray-900"
+          className="h-8 px-2 text-sm rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900"
         >
           <option value="p">Paragraph</option>
           <option value="h1">Heading 1</option>
@@ -365,7 +365,7 @@ function CompactToolbar({ editor, onPickImages }: { editor: Editor; onPickImages
   const chain = () => editor.chain().focus();
 
   return (
-    <div className="border-b dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-t-lg p-1.5 flex flex-wrap items-center gap-0.5">
+    <div className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-t-xl p-1.5 flex flex-wrap items-center gap-0.5">
       <select
         value={state.block}
         onChange={(e) => {
@@ -373,7 +373,7 @@ function CompactToolbar({ editor, onPickImages }: { editor: Editor; onPickImages
           else chain().setHeading({ level: e.target.value === 'h2' ? 2 : 3 }).run();
         }}
         title="Text style"
-        className="h-8 px-2 text-sm rounded border dark:border-gray-600 bg-white dark:bg-gray-900"
+        className="h-8 px-2 text-sm rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900"
       >
         <option value="p">Normal text</option>
         <option value="h2">Heading</option>
@@ -410,9 +410,9 @@ function Btn({ title, onClick, active, disabled, children }: {
       aria-pressed={active}
       onClick={onClick}
       disabled={disabled}
-      className={`h-8 min-w-8 px-1.5 inline-flex items-center justify-center rounded text-sm transition
+      className={`h-8 min-w-8 px-1.5 inline-flex items-center justify-center rounded-lg text-sm transition
         hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed
-        ${active ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-200' : 'text-gray-700 dark:text-gray-200'}`}
+        ${active ? 'bg-white text-blue-600 shadow-sm ring-1 ring-gray-200 dark:bg-gray-900 dark:text-blue-400 dark:ring-gray-600' : 'text-gray-600 dark:text-gray-300'}`}
     >
       {children}
     </button>
@@ -433,7 +433,7 @@ function TextBtn({ onClick, danger, children }: { onClick: () => void; danger?: 
 }
 
 function Sep() {
-  return <div className="w-px h-6 bg-gray-300 dark:bg-gray-600 mx-1" />;
+  return <div className="w-px h-5 bg-gray-200 dark:bg-gray-600 mx-1" />;
 }
 
 function Icon({ d }: { d: string }) {

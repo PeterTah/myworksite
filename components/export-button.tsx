@@ -62,7 +62,7 @@ ${note.content}
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="text-sm text-blue-500 hover:underline"
+        className="inline-flex items-center rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
       >
         Export
       </button>

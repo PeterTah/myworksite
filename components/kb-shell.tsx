@@ -22,7 +22,7 @@ export default async function KBShell({
   const [tree, meetings, srs] = await Promise.all([getCategoryTree(), getMeetingsMenu(), getSrMenu()]);
 
   return (
-    <div className="flex min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="page-below-banner flex">
 
       {/* LEFT SIDEBAR (collapsible to a rail) */}
       <SidebarFrame workspace={workspace}>
@@ -30,7 +30,7 @@ export default async function KBShell({
       </SidebarFrame>
 
       {/* MAIN CONTENT + RIGHT TOC */}
-      <main className={`flex-1 min-w-0 flex gap-10 ${workspace ? "px-3 py-3" : "px-4 py-6 md:px-8 lg:px-10"}`}>
+      <main className={`flex-1 min-w-0 flex gap-10 ${workspace ? "px-3 py-3" : "px-4 py-5 md:px-8 lg:px-10"}`}>
 
         {/* ARTICLE CONTENT */}
         <div className="flex-1 min-w-0">

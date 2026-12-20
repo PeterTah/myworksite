@@ -90,9 +90,21 @@ export default function SearchBar() {
 
   return (
     <div className={`relative ${isOpen ? 'z-50' : ''}`}>
+      <svg className="pointer-events-none absolute left-3.5 top-1/2 z-[51] h-4 w-4 -translate-y-1/2 text-gray-500" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" viewBox="0 0 24 24" aria-hidden>
+        <path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35" />
+      </svg>
+      {!query && (
+        <span className="absolute right-3 top-1/2 z-[51] hidden -translate-y-1/2 gap-1 lg:flex">
+          {([['Ctrl K', 'all', 'Command palette'], ['Ctrl P', 'goto', 'Jump to a note']] as const).map(([keys, detail, label]) => (
+            <button key={keys} type="button" title={label} aria-label={label} className="key-hint hover:text-blue-600" onClick={() => window.dispatchEvent(new CustomEvent('kb-open-palette', { detail }))}>
+              {keys}
+            </button>
+          ))}
+        </span>
+      )}
       <input
         type="text"
-        placeholder="Search notes and files…   (Ctrl+K for commands)"
+        placeholder="Search notes, SRs or jump to…"
         aria-label="Search notes"
         value={query}
         onChange={(e) => {
@@ -100,11 +112,11 @@ export default function SearchBar() {
           setIsOpen(true);
         }}
         onFocus={() => setIsOpen(true)}
-        className="relative z-50 w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="relative z-50 h-9 w-full rounded-xl border border-gray-200 bg-gray-50 pl-9 pr-3 text-sm placeholder:text-gray-500 dark:border-gray-700 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
 
       {isOpen && (query || selectedCategory !== 'all' || selectedTags.length > 0) && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg shadow-lg z-50 p-4 space-y-4">
+        <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-xl shadow-lg z-50 p-4 space-y-4">
           {/* Category Filter */}
           <div>
             <label className="block text-sm font-medium mb-2">Category</label>

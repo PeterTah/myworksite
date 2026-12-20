@@ -108,7 +108,7 @@ export default function HeaderMenu() {
         aria-expanded={open}
         aria-label="More actions"
         title={busy ?? 'More actions'}
-        className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800"
+        className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
       >
         {busy ? (
           <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
@@ -121,7 +121,7 @@ export default function HeaderMenu() {
         )}
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-60 rounded-lg border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+        <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-60 rounded-xl border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-800">
           <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); importRef.current?.click(); }}>
             Import a Markdown file…
           </button>
